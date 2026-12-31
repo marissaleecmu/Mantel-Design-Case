@@ -2,7 +2,14 @@ const STORAGE_KEY = "mantel-screens-prototype-v3";
 const PAGE_SIZE = 10;
 const FIELD_NAMES = ["first", "last", "email", "phone"];
 const FIELD_LABELS = { first: "First name", last: "Last name", email: "Email", phone: "Phone" };
-const DEFAULT_BUSINESS = { name: "", address: "", phone: "", logo: "" };
+const DEFAULT_BUSINESS = { name: "", address: { street: "", suite: "", city: "", state: "", zip: "" }, phone: "", logo: "" };
+const ADDRESS_EXAMPLES = [
+  { street: "123 Main Street", suite: "Suite 200", city: "San Francisco", state: "CA", zip: "94105" },
+  { street: "456 Market Street", suite: "", city: "San Francisco", state: "CA", zip: "94111" },
+  { street: "789 Oak Avenue", suite: "", city: "Los Angeles", state: "CA", zip: "90012" },
+  { street: "321 Pine Street", suite: "Unit 4", city: "Seattle", state: "WA", zip: "98101" },
+  { street: "1600 Amphitheatre Parkway", suite: "", city: "Mountain View", state: "CA", zip: "94043" },
+];
 const emptyState = () => ({
   screen: -1,
   business: { ...DEFAULT_BUSINESS },
@@ -23,7 +30,9 @@ const emptyState = () => ({
 });
 let state = restore();
 state.screen = -1;
-state.business = Object.fromEntries(Object.entries(DEFAULT_BUSINESS).map(([key, value]) => [key, state.business?.[key] || value]).concat(state.business?.logoData ? [["logoData", state.business.logoData]] : []));
+const savedBusiness = state.business || {};
+const savedAddress = typeof savedBusiness.address === "string" ? parseAddressComponents(savedBusiness.address) : (savedBusiness.address || {});
+state.business = { ...DEFAULT_BUSINESS, ...savedBusiness, address: { ...DEFAULT_BUSINESS.address, ...savedAddress } };
 let csvData = null;
 let toastTimer;
 let logoPreviewUrl = "";
@@ -100,7 +109,7 @@ function renderChecklist() {
   const complete = [state.businessDone, state.customers.length > 0, state.reviewComplete && issueCount === 0, state.completed].filter(Boolean).length;
   el("checklistProgress").textContent = `${complete} of 4 sections complete`;
   el("startSetup").textContent = complete > 0 ? "Continue setup" : "Start setup";
-  const businessStarted = [state.business.name, state.business.address, state.business.phone, state.business.logo].some(Boolean);
+  const businessStarted = [state.business.name, ...Object.values(state.business.address), state.business.phone, state.business.logo].some(Boolean);
   const businessStatus = state.businessDone ? "Complete" : businessStarted ? "Started" : "Not started";
   const importStatus = state.customers.length ? "Complete" : state.importStarted || state.invitedEmail ? "Started" : "Not started";
   const reviewStatus = state.reviewComplete && issueCount === 0 ? "Complete" : state.customers.length || state.reviewStarted ? "Started" : "Not started";
@@ -141,12 +150,17 @@ document.querySelectorAll("[data-toast]").forEach((button) => button.addEventLis
 
 function syncBusiness() {
   el("businessName").value = state.business.name;
-  el("businessAddress").value = state.business.address;
+  el("businessStreet").value = state.business.address.street;
+  el("businessSuite").value = state.business.address.suite;
+  el("businessCity").value = state.business.address.city;
+  el("businessState").value = state.business.address.state;
+  el("businessZip").value = state.business.address.zip;
   el("businessPhone").value = state.business.phone;
   el("logoName").textContent = state.business.logo;
   syncProfile();
 }
-[["businessName", "name"], ["businessAddress", "address"], ["businessPhone", "phone"]].forEach(([id, key]) => el(id).addEventListener("input", (event) => { state.business[key] = event.target.value; save(); }));
+[["businessName", "name"], ["businessPhone", "phone"]].forEach(([id, key]) => el(id).addEventListener("input", (event) => { state.business[key] = event.target.value; save(); }));
+[["businessStreet", "street"], ["businessSuite", "suite"], ["businessCity", "city"], ["businessState", "state"], ["businessZip", "zip"]].forEach(([id, key]) => el(id).addEventListener("input", (event) => { state.business.address[key] = event.target.value; save(); }));
 el("logoBrowse").addEventListener("click", () => el("logoFile").click());
 el("logoFile").addEventListener("change", (event) => {
   const file = event.target.files[0]; if (!file) return;
@@ -173,31 +187,57 @@ function fieldError(input, message) {
   input.classList.toggle("invalid", !!message);
   const error = input.closest(".field")?.querySelector(".field-error"); if (error) error.textContent = message || "";
 }
-function suggestedAddress(query) {
-  const value = query.trim();
-  if (value.includes(",")) return value;
-  return `${value}, Sample City, CA 90000`;
+function parseAddressComponents(value) {
+  const parts = String(value || "").split(",").map((part) => part.trim()).filter(Boolean);
+  if (parts.length < 3) return { street: String(value || "").trim(), suite: "", city: "", state: "", zip: "" };
+  const regionZip = parts.pop();
+  const locality = parts.pop();
+  const suite = parts.length > 1 ? parts.slice(1).join(", ") : "";
+  const street = parts[0] || "";
+  const match = regionZip.match(/^(.*?)\s+(\d{5}(?:-\d{4})?)$/);
+  return { street, suite, city: locality, state: (match ? match[1] : regionZip).trim(), zip: match ? match[2] : "" };
 }
-el("businessAddress").addEventListener("input", (event) => {
+function formatBusinessAddress(address = {}) {
+  const streetLine = [address.street, address.suite].filter(Boolean).join(", ");
+  const regionLine = [address.state, address.zip].filter(Boolean).join(" ");
+  return [streetLine, address.city, regionLine].filter(Boolean).join(", ");
+}
+function fillBusinessAddress(address) {
+  const fields = { street: "businessStreet", suite: "businessSuite", city: "businessCity", state: "businessState", zip: "businessZip" };
+  Object.entries(fields).forEach(([key, id]) => { el(id).value = address[key] || ""; state.business.address[key] = address[key] || ""; });
+  save();
+}
+el("businessStreet").addEventListener("input", (event) => {
   const input = event.currentTarget, query = input.value.trim(), box = el("addressSuggestions");
-  if (query.length < 5) { box.hidden = true; box.innerHTML = ""; return; }
-  const suggestion = suggestedAddress(query);
-  box.innerHTML = `<button type="button" class="suggestion">${escapeHtml(suggestion)} <small>Autofill suggested address</small></button>`;
+  state.business.address.street = input.value; save();
+  if (query.length < 3) { box.hidden = true; box.innerHTML = ""; return; }
+  const normalizedQuery = query.toLowerCase();
+  const examples = ADDRESS_EXAMPLES.filter((address) => formatBusinessAddress(address).toLowerCase().includes(normalizedQuery));
+  const enteredParts = parseAddressComponents(query);
+  const typedFullAddress = query.includes(",") && enteredParts.city && enteredParts.state && enteredParts.zip;
+  box.innerHTML = [
+    ...examples.map((address, index) => `<button type="button" class="suggestion" data-address-example="${index}">${escapeHtml(formatBusinessAddress(address))}</button>`),
+    ...(typedFullAddress ? [`<button type="button" class="suggestion" data-entered-address>${escapeHtml(formatBusinessAddress(enteredParts))} <small>Use entered address</small></button>`] : []),
+  ].join("");
+  if (!box.innerHTML) { box.hidden = true; return; }
   box.hidden = false;
-  box.querySelector("button").addEventListener("click", () => { input.value = suggestion; state.business.address = suggestion; save(); box.hidden = true; });
+  box.querySelectorAll("[data-address-example]").forEach((button) => button.addEventListener("click", () => {
+    fillBusinessAddress(ADDRESS_EXAMPLES[Number(button.dataset.addressExample)]); box.hidden = true;
+  }));
+  box.querySelector("[data-entered-address]")?.addEventListener("click", () => { fillBusinessAddress(enteredParts); box.hidden = true; });
 });
-el("businessAddress").addEventListener("keydown", (event) => { if (event.key === "Enter" && !el("addressSuggestions").hidden) { event.preventDefault(); el("addressSuggestions button")?.click(); } });
+el("businessStreet").addEventListener("keydown", (event) => { if (event.key === "Enter" && !el("addressSuggestions").hidden) { event.preventDefault(); el("addressSuggestions button")?.click(); } });
 el("businessForm").addEventListener("submit", (event) => {
   event.preventDefault();
-  const name = el("businessName"), address = el("businessAddress"), phone = el("businessPhone");
+  const name = el("businessName"), street = el("businessStreet"), city = el("businessCity"), region = el("businessState"), zip = el("businessZip"), phone = el("businessPhone");
   let valid = true;
-  [[name, name.value.trim() ? "" : "Enter your legal business name."], [address, address.value.trim() ? "" : "Enter your business address."], [phone, validPhone(phone.value) ? "" : "Enter a valid 10-digit phone number."]].forEach(([input, error]) => { fieldError(input, error); if (error) valid = false; });
+  [[name, name.value.trim() ? "" : "Enter your legal business name."], [street, street.value.trim() ? "" : "Enter your street address."], [city, city.value.trim() ? "" : "Enter your city."], [region, region.value.trim() ? "" : "Enter your state."], [zip, /^\d{5}(?:-\d{4})?$/.test(zip.value.trim()) ? "" : "Enter a valid ZIP code."], [phone, validPhone(phone.value) ? "" : "Enter a valid 10-digit phone number."]].forEach(([input, error]) => { fieldError(input, error); if (error) valid = false; });
   if (!valid) { toast("Check the highlighted business details.", true); return; }
-  state.business = { ...state.business, name: name.value.trim(), address: address.value.trim(), phone: formatPhone(phone.value) };
+  state.business = { ...state.business, name: name.value.trim(), address: { street: street.value.trim(), suite: el("businessSuite").value.trim(), city: city.value.trim(), state: region.value.trim(), zip: zip.value.trim() }, phone: formatPhone(phone.value) };
   state.businessDone = true; state.verified = false; save(); go(1);
   window.setTimeout(() => {
     if (state.screen !== 1) return;
-    const combined = `${state.business.name} ${state.business.address}`.toLowerCase();
+    const combined = `${state.business.name} ${formatBusinessAddress(state.business.address)}`.toLowerCase();
     if (combined.includes("mismatch") || combined.includes("unverified") || combined.includes("not found")) go(3);
     else { state.verified = true; save(); go(2); }
   }, 1600);
@@ -353,8 +393,7 @@ function renderReview() {
     return `<tr class="${selected ? "selected" : ""}"><td class="check-cell"><input type="checkbox" class="row-check" data-id="${customer.id}" ${selected ? "checked" : ""} aria-label="Select ${escapeAttr(customer.first)} ${escapeAttr(customer.last)}" /></td>${renderCell("first", customer.first)}${renderCell("last", customer.last)}${renderCell("email", customer.email, emailBad)}${renderCell("phone", customer.phone, phoneBad)}</tr>`;
   }).join("") || `<tr><td colspan="5" class="empty-state">No customers match this view.</td></tr>`;
   const ready = Math.max(0, state.customers.length - issues.length);
-  el("aiSummary").textContent = issues.length ? `${ready} ready, ${issues.length} need a look` : `${state.customers.length} ready`;
-  el("aiDescription").textContent = issues.length ? "AI flags issues. You approve changes." : "No issues detected";
+  renderAISummary(ready, issues.length);
   el("rangeLabel").textContent = records.length ? `${offset + 1}–${Math.min(offset + PAGE_SIZE, records.length)} of ${records.length}` : "0 of 0";
   el("prevPage").disabled = state.page <= 1;
   el("nextPage").disabled = state.page >= pages;
@@ -419,9 +458,11 @@ function resolveIssue(action, id) {
 function updateAIOnly() {
   const issues = getIssues();
   const counts = { missingCount: issues.filter((issue) => issue.type === "missing").length, duplicateCount: issues.filter((issue) => issue.type === "duplicate").length, invalidCount: issues.filter((issue) => issue.type.startsWith("invalid")).length };
-  el("aiSummary").textContent = issues.length ? `${Math.max(0, state.customers.length - issues.length)} ready, ${issues.length} need a look` : `${state.customers.length} ready`;
-  el("aiDescription").textContent = issues.length ? "AI flags issues. You approve changes." : "No issues detected";
+  renderAISummary(Math.max(0, state.customers.length - issues.length), issues.length);
   renderAI(issues, counts);
+}
+function renderAISummary(ready, needsReview) {
+  el("aiSummary").innerHTML = `<section class="ai-stat"><strong>${ready}</strong><span>Ready</span></section><section class="ai-stat"><strong>${needsReview}</strong><span>Need a look</span></section>`;
 }
 function commitCell(input, type) {
   const cell = input.closest(".selectable-cell"), customer = state.customers.find((row) => row.id === cell?.dataset.cellId); if (!customer) return;
@@ -558,7 +599,7 @@ el("reviewScreen").addEventListener("drop", (event) => {
 
 function renderFinal() {
   el("finalBusinessName").textContent = state.business.name || "—";
-  el("finalBusinessAddress").textContent = state.business.address || "—";
+  el("finalBusinessAddress").textContent = formatBusinessAddress(state.business.address) || "—";
   el("finalBusinessPhone").textContent = state.business.phone || "—";
   el("finalBusinessLogo").textContent = state.business.logo || "Not added yet";
   el("finalCustomerCount").textContent = `(${state.customers.length})`;

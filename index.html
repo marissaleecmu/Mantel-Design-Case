@@ -43,7 +43,15 @@
         <div class="center-title"><h1>Tell us about your business</h1><p>We’ll check your business name and address against official records.</p></div>
         <form class="business-form" id="businessForm" novalidate>
           <label class="field">Legal business name<input id="businessName" placeholder="As registered" autocomplete="organization" /><small class="field-error"></small></label>
-          <label class="field address-field">Business address<div class="address-wrap"><input id="businessAddress" placeholder="Street, city, state, ZIP" autocomplete="street-address" /><small class="field-error"></small><div class="address-suggestions" id="addressSuggestions" hidden></div></div></label>
+          <fieldset class="address-fields">
+            <label class="field address-street">Street address<div class="address-wrap"><input id="businessStreet" placeholder="Start typing a street address" autocomplete="address-line1" /><small class="field-error"></small><div class="address-suggestions" id="addressSuggestions" hidden></div></div></label>
+            <label class="field">Suite / unit (optional)<input id="businessSuite" placeholder="Suite, unit, floor" autocomplete="address-line2" /></label>
+            <div class="address-locality-grid">
+              <label class="field">City<input id="businessCity" placeholder="City" autocomplete="address-level2" /><small class="field-error"></small></label>
+              <label class="field">State<input id="businessState" placeholder="State" autocomplete="address-level1" /><small class="field-error"></small></label>
+              <label class="field">ZIP code<input id="businessZip" placeholder="ZIP code" autocomplete="postal-code" inputmode="numeric" /><small class="field-error"></small></label>
+            </div>
+          </fieldset>
           <label class="field">Phone number<input id="businessPhone" type="tel" placeholder="(555) 555-0100" autocomplete="tel" /><small class="field-error"></small></label>
           <label class="field">Company logo (optional)<div class="logo-upload"><input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden /><button type="button" id="logoBrowse" class="logo-browse">Upload PNG or SVG</button><span id="logoName"></span></div></label>
           <div class="business-actions"><button class="primary" type="submit">Verify details</button></div>
@@ -100,7 +108,7 @@
             <div class="table-bottom"><p class="dashboard-note">You’ll be able to edit this in your dashboard later.</p><div class="pagination"><span id="rangeLabel">Showing 0 of 0</span><button id="prevPage" disabled>Previous</button><button id="nextPage">Next</button></div></div>
             <div class="review-actions"><div class="finish-later-group"><button class="secondary" data-finish-later>Save and finish later</button><small class="progress-saved">Progress saved</small></div><button class="primary" id="addCustomers">Continue</button></div>
           </div>
-          <aside class="ai-panel"><button class="ai-back" id="aiBack" hidden>‹ Back</button><h2>AI Assisted Review</h2><h3 id="aiSummary">Checking your customer data…</h3><p class="ai-description" id="aiDescription">AI flags issues. You approve changes.</p><div id="issueList" class="issue-list"></div><button class="primary full-button" id="resolveAll">Mark all resolved</button></aside>
+          <aside class="ai-panel"><button class="ai-back" id="aiBack" hidden>‹ Back</button><h2>AI Assisted Review</h2><div class="ai-summary-stats" id="aiSummary" aria-label="Customer review summary"></div><div id="issueList" class="issue-list"></div><button class="primary full-button" id="resolveAll">Mark all resolved</button></aside>
         </div>
       </section>
 
