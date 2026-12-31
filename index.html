@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mantel — Business setup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="reference-overrides.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#checklist" aria-label="Mantel"><span class="brand-mark">M</span><span>Mantel</span></a>
+    <div class="top-links"><button class="quiet-link" data-toast="Accessibility options are available for this prototype.">Accessibility</button><button class="quiet-link" data-toast="Help is available from your Mantel administrator.">Help</button><div class="profile-menu-wrap"><button class="profile-trigger" id="profileTrigger" aria-label="Open profile menu" aria-expanded="false"><span id="profileInitial" hidden></span><img id="profileImage" alt="Company profile" hidden /></button><div class="profile-menu" id="profileMenu" hidden><strong id="profileName">Your profile</strong><button id="logoutButton">Log out</button></div></div></div>
+  </header>
+  <main class="page-wrap">
+    <section class="screen" id="checklistScreen">
+      <div class="checklist-heading"><h1>Get your business set up</h1><p class="muted">Complete the four sections below. Your progress saves as you go.</p></div>
+      <div class="checklist-card card">
+        <button class="checklist-row" data-open-step="0"><span class="checklist-number">1</span><span class="checklist-copy"><strong>Business details</strong><small>Tell us about your business so we can verify it.</small></span><span class="checklist-status" id="statusBusiness">Not started</span></button>
+        <button class="checklist-row" data-open-step="4"><span class="checklist-number">2</span><span class="checklist-copy"><strong>Import customers</strong><small>Upload a CSV or invite someone who has your list.</small></span><span class="checklist-status" id="statusImport">Not started</span></button>
+        <button class="checklist-row" data-open-step="5"><span class="checklist-number">3</span><span class="checklist-copy"><strong>Review customer data</strong><small>Review customer details and resolve flagged items.</small></span><span class="checklist-status" id="statusReview">Not started</span></button>
+        <button class="checklist-row" data-open-step="6"><span class="checklist-number">4</span><span class="checklist-copy"><strong>Review and finish</strong><small>Confirm your business and customer information.</small></span><span class="checklist-status" id="statusFinish">Not started</span></button>
+        <div class="checklist-footer"><span id="checklistProgress">0 of 4 sections complete</span><button class="primary" id="startSetup">Start setup</button></div>
+      </div>
+    </section>
+
+    <section class="screen flow-screen" id="flowScreen" hidden>
+      <div class="flow-nav">
+        <button class="back-button" id="flowBack">Back</button>
+        <nav class="stepper" aria-label="Setup progress">
+          <button class="step" data-step="0"><span class="step-dot"></span><span>Business details</span></button>
+          <button class="step" data-step="4"><span class="step-dot"></span><span>Import customers</span></button>
+          <button class="step" data-step="5"><span class="step-dot"></span><span>Review customer data</span></button>
+          <button class="step" data-step="6"><span class="step-dot"></span><span>Review</span></button>
+          <span class="step-time" id="stepTime">About 5 min left</span>
+        </nav>
+      </div>
+
+      <section class="screen business-screen" id="businessScreen" hidden>
+        <div class="center-title"><h1>Tell us about your business</h1><p>We’ll check your business name and address against official records.</p></div>
+        <form class="business-form" id="businessForm" novalidate>
+          <label class="field">Legal business name<input id="businessName" placeholder="As registered" autocomplete="organization" /><small class="field-error"></small></label>
+          <label class="field address-field">Business address<div class="address-wrap"><input id="businessAddress" placeholder="Street, city, state, ZIP" autocomplete="street-address" /><small class="field-error"></small><div class="address-suggestions" id="addressSuggestions" hidden></div></div></label>
+          <label class="field">Phone number<input id="businessPhone" type="tel" placeholder="(555) 555-0100" autocomplete="tel" /><small class="field-error"></small></label>
+          <label class="field">Company logo (optional)<div class="logo-upload"><input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden /><button type="button" id="logoBrowse" class="logo-browse">Upload PNG or SVG</button><span id="logoName"></span></div></label>
+          <div class="business-actions"><button class="primary" type="submit">Verify details</button></div>
+        </form>
+      </section>
+
+      <section class="screen status-screen" id="checkingScreen" hidden>
+        <h1>Checking your business</h1><p>Our partner verifies your details against official records.</p>
+        <div class="verification-progress"><span></span></div>
+        <a href="#" class="inline-link" id="verificationInfo">Learn more about our third-party verification</a>
+      </section>
+
+      <section class="screen status-screen" id="verifiedScreen" hidden>
+        <h1>Name and address verified</h1><p>Next, add your customers.</p><button class="primary" id="verifiedNext">Next</button>
+      </section>
+
+      <section class="screen status-screen failure-screen" id="failedScreen" hidden>
+        <h1>Those details didn’t match</h1><p>Your entries are saved. Check them against your registration documents.</p>
+        <div class="failure-message">Business name and address don’t match official records</div>
+        <div class="failure-actions"><button class="primary" id="editBusiness">Edit details</button><button class="secondary" id="verificationHelp">Get help with verification</button></div>
+      </section>
+
+      <section class="screen import-screen" id="importScreen" hidden>
+        <div class="center-title"><h1>Add your customers</h1><p>CSV with first name, last name, email and phone number.</p></div>
+        <div class="import-options">
+          <section class="import-option card">
+            <h2>Import a CSV</h2>
+            <input type="file" id="csvFile" accept=".csv,text/csv" hidden />
+            <div class="drop-zone" id="dropZone" tabindex="0"><span class="upload-arrow">↑</span><span id="dropLabel">Drag and drop your file here<br />or choose a file</span></div>
+            <div class="import-button-row"><button class="primary import-button" id="importCsv">Import CSV</button><button class="secondary import-button" id="manualAdd">Add manually</button></div>
+          </section>
+          <section class="import-option card">
+            <h2>Someone else has the list?</h2><p>Invite them to import it. You can check progress later.</p>
+            <label class="field">Their email<input id="inviteEmail" type="email" placeholder="office@example.com" /><small class="field-error"></small></label>
+            <button class="primary import-button" id="sendInvite">Send invite</button>
+          </section>
+        </div>
+        <div class="mapping-area card" id="mappingArea" hidden><div class="mapping-title"><div><h2>Match your columns</h2><p>Drag columns into the correct field, or select the field from the menu.</p></div><button class="text-button" id="replaceCsv">Replace file</button></div><div class="mapping-grid" id="mappingGrid"></div><div class="mapping-preview"><strong>File preview</strong><div class="table-scroll"><table><thead id="previewHead"></thead><tbody id="previewBody"></tbody></table></div></div><button class="primary mapping-import" id="importMapped">Add customers</button></div>
+        <section class="manual-entry card" id="manualEntry" hidden>
+          <div class="manual-entry-heading"><div><h2>Add customers manually</h2><p>Enter customer details in the table below.</p></div><button class="text-button" type="button" id="cancelManualEntry">Cancel</button></div>
+          <div class="manual-entry-table-wrap"><table class="manual-entry-table"><thead><tr><th>First name</th><th>Last name</th><th>Phone</th><th>Email</th></tr></thead><tbody id="manualCustomerRows"></tbody></table></div>
+          <div class="manual-entry-footer"><button class="secondary" type="button" id="addManualRow">Add another row</button><div class="manual-entry-actions"><button class="primary" type="button" id="submitManualCustomers">Add customers</button><button class="primary" type="button" id="addAllImports" hidden>Add all</button></div></div>
+        </section>
+        <div class="import-save"><button class="secondary" data-finish-later>Save progress and finish later</button><small>Progress saved automatically</small></div>
+        <button class="text-button sample-button" id="sampleList">Use a sample customer list</button>
+      </section>
+
+      <section class="screen review-screen" id="reviewScreen" hidden>
+        <div class="review-layout">
+          <div class="review-main">
+            <div class="review-heading"><h1>Review customer data</h1></div>
+            <div class="review-table-toolbar"><div class="bulk-toolbar" id="bulkToolbar" hidden><button id="bulkDeselect">Deselect all</button><button id="deleteSelected">Delete all</button><span id="selectedCount">0 selected</span></div><div class="review-toolbar-actions"><button class="text-button" id="selectAll">Select all</button><button class="primary small" id="addCustomerTop">Add customers</button></div><div class="filter-panel" id="filterPanel"><label>Show<select id="filterSelect"><option value="all">All customers</option><option value="issues">Needs attention</option><option value="ready">No issues</option></select></label><label>Sort by<select id="sortSelect"><option value="none">Default order</option><option value="name">First name</option><option value="email">Email</option><option value="phone">Phone</option></select></label></div></div>
+            <div class="table-scroll customer-table-wrap"><table class="customer-table"><thead><tr><th class="check-cell"><input type="checkbox" id="headerCheck" aria-label="Select all on this page" /></th><th>First name</th><th>Last name</th><th>Email</th><th>Phone</th></tr></thead><tbody id="customerRows"></tbody></table></div>
+            <div class="table-bottom"><p class="dashboard-note">You’ll be able to edit this in your dashboard later.</p><div class="pagination"><span id="rangeLabel">Showing 0 of 0</span><button id="prevPage" disabled>Previous</button><button id="nextPage">Next</button></div></div>
+            <div class="review-actions"><div class="finish-later-group"><button class="secondary" data-finish-later>Save and finish later</button><small class="progress-saved">Progress saved</small></div><button class="primary" id="addCustomers">Continue</button></div>
+          </div>
+          <aside class="ai-panel"><button class="ai-back" id="aiBack" hidden>‹ Back</button><h2>AI Assisted Review</h2><h3 id="aiSummary">Checking your customer data…</h3><p class="ai-description" id="aiDescription">AI flags issues. You approve changes.</p><div id="issueList" class="issue-list"></div><button class="primary full-button" id="resolveAll">Mark all resolved</button></aside>
+        </div>
+      </section>
+
+      <section class="screen final-screen" id="finalScreen" hidden>
+        <div class="center-title"><h1>Review and finish</h1><p>Everything can be edited later in dashboard.</p></div>
+        <div class="final-content">
+          <section class="summary-card card"><div class="summary-heading"><strong>Business details</strong><span class="verified-label">verified</span><button class="text-button" data-goto="0">Edit</button></div><dl><dt>Legal business name</dt><dd id="finalBusinessName">—</dd><dt>Business address</dt><dd id="finalBusinessAddress">—</dd><dt>Phone number</dt><dd id="finalBusinessPhone">—</dd><dt>Company logo</dt><dd id="finalBusinessLogo">Not added yet</dd></dl></section>
+          <section class="summary-card card"><div class="summary-heading"><strong>Customer list <span id="finalCustomerCount"></span></strong><button class="text-button" data-goto="5">Edit</button></div><div class="table-scroll"><table class="final-table"><thead><tr><th>First name</th><th>Last name</th><th>Email</th><th>Phone</th></tr></thead><tbody id="finalCustomerRows"></tbody></table></div><small class="final-range" id="finalRange"></small></section>
+          <div class="final-bottom"><button class="secondary" data-finish-later>Save and finish later</button><button class="primary" id="completeSetup">Complete setup</button></div>
+        </div>
+      </section>
+
+      <section class="screen status-screen complete-screen" id="completeScreen" hidden><h1>You’re set up</h1><p>Your team can start sending proposals.</p><button class="primary" id="goDashboard">Go to dashboard</button></section>
+    </section>
+  </main>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
