@@ -20,9 +20,9 @@
       <div class="checklist-heading"><h1>Get your business set up</h1><p class="muted">Complete the four sections below. Your progress saves as you go.</p></div>
       <div class="checklist-card card">
         <button class="checklist-row" data-open-step="0"><span class="checklist-number">1</span><span class="checklist-copy"><strong>Business details</strong><small>Tell us about your business so we can verify it.</small></span><span class="checklist-status" id="statusBusiness">Not started</span></button>
-        <button class="checklist-row" data-open-step="4"><span class="checklist-number">2</span><span class="checklist-copy"><strong>Import customers</strong><small>Upload a CSV or invite someone who has your list.</small></span><span class="checklist-status" id="statusImport">Not started</span></button>
+        <button class="checklist-row" data-open-step="4"><span class="checklist-number">2</span><span class="checklist-copy"><strong>Add customers</strong><small>Upload a CSV or invite someone who has your list.</small></span><span class="checklist-status" id="statusImport">Not started</span></button>
         <button class="checklist-row" data-open-step="5"><span class="checklist-number">3</span><span class="checklist-copy"><strong>Review customer data</strong><small>Review customer details and resolve flagged items.</small></span><span class="checklist-status" id="statusReview">Not started</span></button>
-        <button class="checklist-row" data-open-step="6"><span class="checklist-number">4</span><span class="checklist-copy"><strong>Review and finish</strong><small>Confirm your business and customer information.</small></span><span class="checklist-status" id="statusFinish">Not started</span></button>
+        <button class="checklist-row" data-open-step="6"><span class="checklist-number">4</span><span class="checklist-copy"><strong>Final review</strong><small>Confirm your business and customer information.</small></span><span class="checklist-status" id="statusFinish">Not started</span></button>
         <div class="checklist-footer"><span id="checklistProgress">0 of 4 sections complete</span><button class="primary" id="startSetup">Start setup</button></div>
       </div>
     </section>
@@ -32,9 +32,9 @@
         <button class="back-button" id="flowBack">Back</button>
         <nav class="stepper" aria-label="Setup progress">
           <button class="step" data-step="0"><span class="step-dot"></span><span>Business details</span></button>
-          <button class="step" data-step="4"><span class="step-dot"></span><span>Import customers</span></button>
+          <button class="step" data-step="4"><span class="step-dot"></span><span>Add customers</span></button>
           <button class="step" data-step="5"><span class="step-dot"></span><span>Review customer data</span></button>
-          <button class="step" data-step="6"><span class="step-dot"></span><span>Review</span></button>
+          <button class="step" data-step="6"><span class="step-dot"></span><span>Final review</span></button>
           <span class="step-time" id="stepTime">About 5 min left</span>
         </nav>
       </div>
@@ -88,7 +88,6 @@
           <div class="manual-entry-footer"><button class="secondary" type="button" id="addManualRow">Add another row</button><div class="manual-entry-actions"><button class="primary" type="button" id="submitManualCustomers">Add customers</button><button class="primary" type="button" id="addAllImports" hidden>Add all</button></div></div>
         </section>
         <div class="import-save"><button class="secondary" data-finish-later>Save progress and finish later</button><small>Progress saved automatically</small></div>
-        <button class="text-button sample-button" id="sampleList">Use a sample customer list</button>
       </section>
 
       <section class="screen review-screen" id="reviewScreen" hidden>

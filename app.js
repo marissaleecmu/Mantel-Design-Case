@@ -3,31 +3,6 @@ const PAGE_SIZE = 10;
 const FIELD_NAMES = ["first", "last", "email", "phone"];
 const FIELD_LABELS = { first: "First name", last: "Last name", email: "Email", phone: "Phone" };
 const DEFAULT_BUSINESS = { name: "Mike’s Heating & Air, LLC", address: "example, Sample City, CA 90000", phone: "(626) 586-6730", logo: "images (6).png" };
-const DEMO_ROWS = [
-  ["Andrew", "Robinson", "andrew.robinson@example.com", "(602) 555-0180"],
-  ["Jennifer", "Lewis", "jennifer.lewis@example.com", "(212) 555-0182"],
-  ["Mary", "Lopez", "mary.lopez@example.com", "(312) 555-0158"],
-  ["Michelle", "Chen", "michelle.chen@example.com", "(206) 555-0163"],
-  ["Joseph", "Brown", "joseph.brown@example.com", "(303) 555-0162"],
-  ["Sam", "Okafor", "sam@example.com", "(555) 555-0112"],
-  ["Sam", "Okafor", "sam@example.com", "(555) 555-0112"],
-  ["Priya", "Nair", "priya-at-example.com", "(555) 555-0134"],
-  ["Luis", "Ortega", "luis@example.com", "(555) 555-0158"],
-  ["Mei", "Chen", "mei@example.com", "(555) 555-0171"],
-  ["Ava", "Patel", "ava@example.com", "(555) 555-0183"],
-  ["Noah", "Kim", "noah@example.com", "(555) 555-0196"],
-  ["Elena", "Cruz", "elena@exampl", "(555) 555-0207"],
-  ["Marcus", "Bell", "marcus@example.com", "(555) 555-0219"],
-  ["Owen", "Park", "owen@example.com", ""],
-  ["Grace", "Liu", "grace@example.com", ""],
-  ["Theo", "Grant", "theo@example.com", ""],
-  ["Ari", "Lopez", "ari@example.com", "(555) 555-0228"],
-  ["Ari", "Lopez", "ari@example.com", "(555) 555-0228"],
-  ["Maya", "Brooks", "maya@example.com", "(555) 555-0241"],
-  ["Maya", "Brooks", "maya@example.com", "(555) 555-0241"],
-  ["William", "Sanchez", "william.sanchez@", "(555) 555-0255"],
-];
-
 const emptyState = () => ({
   screen: -1,
   business: { ...DEFAULT_BUSINESS },
@@ -306,11 +281,6 @@ function commitImport() {
   state.page = 1; state.selected = []; state.reviewComplete = false; save(); go(5);
 }
 el("importMapped").addEventListener("click", commitImport);
-el("sampleList").addEventListener("click", () => {
-  state.customers = DEMO_ROWS.map(([first, last, email, phone], index) => ({ id: idFor(index), first, last, email, phone, ackMissing: false, ackDuplicate: false }));
-  state.page = 1; state.selected = []; state.reviewComplete = false; save(); go(5);
-});
-
 function getIssues() {
   const issues = [];
   const emailGroups = new Map(), phoneGroups = new Map();
@@ -593,7 +563,13 @@ function renderFinal() {
   el("finalBusinessLogo").textContent = state.business.logo || "Not added yet";
   el("finalCustomerCount").textContent = `(${state.customers.length})`;
   el("finalCustomerRows").innerHTML = state.customers.slice(0, 5).map((customer) => `<tr><td>${escapeHtml(customer.first)}</td><td>${escapeHtml(customer.last)}</td><td>${escapeHtml(customer.email)}</td><td>${customer.phone ? escapeHtml(customer.phone) : "Email only"}</td></tr>`).join("");
-  el("finalRange").textContent = state.customers.length > 5 ? `Showing 5 of ${state.customers.length} · View all` : `Showing ${state.customers.length} of ${state.customers.length}`;
+  el("finalRange").innerHTML = state.customers.length > 5
+    ? `Showing 5 of ${state.customers.length} · <button class="final-view-all" type="button" id="viewAllFinal">View all</button>`
+    : `Showing ${state.customers.length} of ${state.customers.length}`;
+  el("viewAllFinal")?.addEventListener("click", () => {
+    state.filter = "all"; state.aiFilter = ""; state.search = ""; state.page = 1;
+    go(5);
+  });
 }
 document.querySelectorAll("[data-goto]").forEach((button) => button.addEventListener("click", () => openStep(Number(button.dataset.goto))));
 el("completeSetup").addEventListener("click", () => { state.completed = true; save(); go(7); });
