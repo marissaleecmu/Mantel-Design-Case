@@ -52,7 +52,7 @@
               <label class="field">ZIP code<input id="businessZip" placeholder="ZIP code" autocomplete="postal-code" inputmode="numeric" /><small class="field-error"></small></label>
             </div>
           </fieldset>
-          <label class="field">Phone number<input id="businessPhone" type="tel" placeholder="(555) 555-0100" autocomplete="tel" /><small class="field-error"></small></label>
+          <label class="field">Phone number<div class="business-phone-control"><span class="country-code-wrap"><select id="businessCountryCode" aria-label="Country calling code"><option value="+1" selected>US +1</option><option value="+44">UK +44</option><option value="+61">AU +61</option><option value="+91">IN +91</option><option value="+52">MX +52</option><option value="+33">FR +33</option><option value="+49">DE +49</option><option value="+81">JP +81</option><option value="+64">NZ +64</option></select></span><input id="businessPhone" type="tel" placeholder="Phone number" autocomplete="tel-national" /></div><small class="field-error"></small></label>
           <label class="field">Company logo (optional)<div class="logo-upload"><input id="logoFile" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden /><button type="button" id="logoBrowse" class="logo-browse">Upload PNG or SVG</button><span id="logoName"></span></div></label>
           <div class="business-actions"><button class="primary" type="submit">Verify details</button></div>
         </form>

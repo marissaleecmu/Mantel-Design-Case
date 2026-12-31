@@ -2,7 +2,7 @@ const STORAGE_KEY = "mantel-screens-prototype-v3";
 const PAGE_SIZE = 10;
 const FIELD_NAMES = ["first", "last", "email", "phone"];
 const FIELD_LABELS = { first: "First name", last: "Last name", email: "Email", phone: "Phone" };
-const DEFAULT_BUSINESS = { name: "", address: { street: "", suite: "", city: "", state: "", zip: "" }, phone: "", logo: "" };
+const DEFAULT_BUSINESS = { name: "", address: { street: "", suite: "", city: "", state: "", zip: "" }, phoneCountryCode: "+1", phone: "", logo: "" };
 const ADDRESS_EXAMPLES = [
   { street: "123 Main Street", suite: "Suite 200", city: "San Francisco", state: "CA", zip: "94105" },
   { street: "456 Market Street", suite: "", city: "San Francisco", state: "CA", zip: "94111" },
@@ -58,6 +58,15 @@ function formatPhone(value) {
   let phone = digits(value); if (phone.length === 11 && phone.startsWith("1")) phone = phone.slice(1);
   return phone.length === 10 ? `(${phone.slice(0, 3)}) ${phone.slice(3, 6)}-${phone.slice(6)}` : String(value || "").trim();
 }
+function validBusinessPhone(value, countryCode) {
+  const count = digits(value).length;
+  return countryCode === "+1" ? count === 10 : count >= 7 && count <= 15 - digits(countryCode).length;
+}
+function formatBusinessPhone(value, countryCode = "+1") {
+  if (!String(value || "").trim()) return "—";
+  const number = countryCode === "+1" ? formatPhone(value) : String(value).trim();
+  return `${countryCode} ${number}`;
+}
 function validEmail(value) { return /^\S+@\S+\.\S{2,}$/.test(String(value || "").trim()); }
 function suggestedEmail(value, customer = null) {
   if (customer?.first?.toLowerCase() === "william" && customer?.last?.toLowerCase() === "sanchez") return "william.sanchez@example.com";
@@ -94,7 +103,7 @@ function render() {
   document.querySelectorAll(".step").forEach((button) => {
     const step = Number(button.dataset.step);
     button.classList.toggle("active", step === state.screen || (step === 0 && [1, 2, 3].includes(state.screen)));
-    button.classList.toggle("done", (step === 0 && state.businessDone && state.screen >= 4) || (step === 4 && state.customers.length && state.screen >= 5) || (step === 5 && state.reviewComplete && state.screen >= 6));
+    button.classList.toggle("done", (step === 0 && state.businessDone && state.screen >= 4) || (step === 4 && state.customers.length && state.screen >= 5) || (step === 5 && state.reviewComplete && state.screen >= 6) || (step === 6 && state.completed && state.screen === 7));
   });
   el("stepTime").textContent = state.screen >= 6 ? "About 1 min left" : state.screen === 5 ? "About 3 min left" : state.screen === 4 ? "About 4 min left" : "About 5 min left";
   if (state.screen === -1) renderChecklist();
@@ -155,11 +164,13 @@ function syncBusiness() {
   el("businessCity").value = state.business.address.city;
   el("businessState").value = state.business.address.state;
   el("businessZip").value = state.business.address.zip;
+  el("businessCountryCode").value = state.business.phoneCountryCode || "+1";
   el("businessPhone").value = state.business.phone;
   el("logoName").textContent = state.business.logo;
   syncProfile();
 }
 [["businessName", "name"], ["businessPhone", "phone"]].forEach(([id, key]) => el(id).addEventListener("input", (event) => { state.business[key] = event.target.value; save(); }));
+el("businessCountryCode").addEventListener("change", (event) => { state.business.phoneCountryCode = event.target.value; save(); });
 [["businessStreet", "street"], ["businessSuite", "suite"], ["businessCity", "city"], ["businessState", "state"], ["businessZip", "zip"]].forEach(([id, key]) => el(id).addEventListener("input", (event) => { state.business.address[key] = event.target.value; save(); }));
 el("logoBrowse").addEventListener("click", () => el("logoFile").click());
 el("logoFile").addEventListener("change", (event) => {
@@ -229,11 +240,11 @@ el("businessStreet").addEventListener("input", (event) => {
 el("businessStreet").addEventListener("keydown", (event) => { if (event.key === "Enter" && !el("addressSuggestions").hidden) { event.preventDefault(); el("addressSuggestions button")?.click(); } });
 el("businessForm").addEventListener("submit", (event) => {
   event.preventDefault();
-  const name = el("businessName"), street = el("businessStreet"), city = el("businessCity"), region = el("businessState"), zip = el("businessZip"), phone = el("businessPhone");
+  const name = el("businessName"), street = el("businessStreet"), city = el("businessCity"), region = el("businessState"), zip = el("businessZip"), countryCode = el("businessCountryCode").value, phone = el("businessPhone");
   let valid = true;
-  [[name, name.value.trim() ? "" : "Enter your legal business name."], [street, street.value.trim() ? "" : "Enter your street address."], [city, city.value.trim() ? "" : "Enter your city."], [region, region.value.trim() ? "" : "Enter your state."], [zip, /^\d{5}(?:-\d{4})?$/.test(zip.value.trim()) ? "" : "Enter a valid ZIP code."], [phone, validPhone(phone.value) ? "" : "Enter a valid 10-digit phone number."]].forEach(([input, error]) => { fieldError(input, error); if (error) valid = false; });
+  [[name, name.value.trim() ? "" : "Enter your legal business name."], [street, street.value.trim() ? "" : "Enter your street address."], [city, city.value.trim() ? "" : "Enter your city."], [region, region.value.trim() ? "" : "Enter your state."], [zip, /^\d{5}(?:-\d{4})?$/.test(zip.value.trim()) ? "" : "Enter a valid ZIP code."], [phone, validBusinessPhone(phone.value, countryCode) ? "" : `Enter a valid phone number for ${countryCode}.`]].forEach(([input, error]) => { fieldError(input, error); if (error) valid = false; });
   if (!valid) { toast("Check the highlighted business details.", true); return; }
-  state.business = { ...state.business, name: name.value.trim(), address: { street: street.value.trim(), suite: el("businessSuite").value.trim(), city: city.value.trim(), state: region.value.trim(), zip: zip.value.trim() }, phone: formatPhone(phone.value) };
+  state.business = { ...state.business, name: name.value.trim(), address: { street: street.value.trim(), suite: el("businessSuite").value.trim(), city: city.value.trim(), state: region.value.trim(), zip: zip.value.trim() }, phoneCountryCode: countryCode, phone: countryCode === "+1" ? formatPhone(phone.value) : phone.value.trim() };
   state.businessDone = true; state.verified = false; save(); go(1);
   window.setTimeout(() => {
     if (state.screen !== 1) return;
@@ -600,7 +611,7 @@ el("reviewScreen").addEventListener("drop", (event) => {
 function renderFinal() {
   el("finalBusinessName").textContent = state.business.name || "—";
   el("finalBusinessAddress").textContent = formatBusinessAddress(state.business.address) || "—";
-  el("finalBusinessPhone").textContent = state.business.phone || "—";
+  el("finalBusinessPhone").textContent = formatBusinessPhone(state.business.phone, state.business.phoneCountryCode || "+1");
   el("finalBusinessLogo").textContent = state.business.logo || "Not added yet";
   el("finalCustomerCount").textContent = `(${state.customers.length})`;
   el("finalCustomerRows").innerHTML = state.customers.slice(0, 5).map((customer) => `<tr><td>${escapeHtml(customer.first)}</td><td>${escapeHtml(customer.last)}</td><td>${escapeHtml(customer.email)}</td><td>${customer.phone ? escapeHtml(customer.phone) : "Email only"}</td></tr>`).join("");
