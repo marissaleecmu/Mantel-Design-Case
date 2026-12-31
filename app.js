@@ -591,7 +591,9 @@ function openManualEntry() {
   requestAnimationFrame(() => entry.scrollIntoView({ behavior: "smooth", block: "center" }));
 }
 function updateAddAllVisibility() {
-  el("addAllImports").hidden = el("mappingArea").hidden || el("manualEntry").hidden;
+  const csvOpen = !!csvData && csvData.rows.length > 0 && !el("mappingArea").hidden;
+  const manualOpen = !el("manualEntry").hidden;
+  el("addAllRow").hidden = !(csvOpen && manualOpen);
 }
 function readManualEntryRows() {
   const rows = [...el("manualCustomerRows").querySelectorAll("tr")].map((row) => {
