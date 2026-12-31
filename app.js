@@ -1,8 +1,8 @@
-const STORAGE_KEY = "mantel-screens-prototype-v2";
+const STORAGE_KEY = "mantel-screens-prototype-v3";
 const PAGE_SIZE = 10;
 const FIELD_NAMES = ["first", "last", "email", "phone"];
 const FIELD_LABELS = { first: "First name", last: "Last name", email: "Email", phone: "Phone" };
-const DEFAULT_BUSINESS = { name: "Mike’s Heating & Air, LLC", address: "example, Sample City, CA 90000", phone: "(626) 586-6730", logo: "images (6).png" };
+const DEFAULT_BUSINESS = { name: "", address: "", phone: "", logo: "" };
 const emptyState = () => ({
   screen: -1,
   business: { ...DEFAULT_BUSINESS },
